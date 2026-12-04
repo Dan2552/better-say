@@ -1,6 +1,8 @@
 mod args;
 mod caf;
 mod config;
+mod links;
+mod pauses;
 mod siri;
 mod siri_service;
 mod ssml;
@@ -20,12 +22,13 @@ better-say: a drop-in replacement for macOS `say` that fixes pronunciation
 
 Usage: better-say [say options] [-f file | string ...]
 
-Words are replaced (whole word, case-insensitive) using the built-in defaults
-plus your own entries in ~/.better-say.toml (or $BETTER_SAY_CONFIG), then
-spoken with a Siri voice: Leona, unless you choose another with -v siri:<name>
-or voice = \"siri:<name>\" in the config. A Siri voice that isn't installed is
-downloaded the first time it's used. All of say's options are supported; see
-`man say`.
+Links are read as a short description, e.g. \"here's a link to P R 988\" for
+a GitHub pull request. Then words are replaced (whole word, case-insensitive)
+using the built-in defaults plus your own entries in ~/.better-say.toml (or
+$BETTER_SAY_CONFIG), and the text is spoken with a Siri voice: Leona, unless
+you choose another with -v siri:<name> or voice = \"siri:<name>\" in the
+config. A Siri voice that isn't installed is downloaded the first time it's
+used. All of say's options are supported; see `man say`.
 
 The Siri voice supports -r and -o (.aiff, .aifc, .wav, .caf or .m4a). Other
 say options, or -v <voice>, use say's own voices instead. Set
@@ -99,7 +102,9 @@ fn run() -> Result<ExitCode, String> {
             let config = config::load()?;
             let voice = options.voice.clone().or(config.voice);
             let out = |text: &str| {
-                let text = config.substitutions.apply(text);
+                let text = config
+                    .substitutions
+                    .apply(&pauses::add(&links::describe(text)));
                 if dry_run {
                     println!("{text}");
                     Ok(ExitCode::SUCCESS)

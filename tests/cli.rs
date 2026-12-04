@@ -328,6 +328,32 @@ fn dry_run_prints_instead_of_speaking() {
 }
 
 #[test]
+fn links_are_described_before_substitutions() {
+    let h = Harness::new(None);
+    let out = h.run(
+        &[
+            "--dry-run",
+            "Both changes are merged: https://github.com/Dan2552/potato/pull/988",
+        ],
+        "",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "Both changes are merged: here is a link to P R 988\n"
+    );
+}
+
+#[test]
+fn list_items_get_a_pause() {
+    let h = Harness::new(None);
+    h.run(&[], "Merged:\n- one\n- two\n");
+    assert_eq!(
+        h.siri_request().unwrap()[3],
+        "<speak>Merged:\n<break time=\"500ms\"/> one\n<break time=\"500ms\"/> two\n</speak>"
+    );
+}
+
+#[test]
 fn queries_go_straight_to_say() {
     let h = Harness::new(None);
     h.run(&["-v", "?"], "");

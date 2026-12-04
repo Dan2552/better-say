@@ -86,6 +86,12 @@ nginx = "engine x"
 - Longer keys win, so `ids` is used before `id`.
 - A typographic apostrophe (`’`) matches a plain one (`'`).
 - `say` embedded commands such as `[[slnc 200]]` are left untouched.
+- Links are replaced first with a short description instead of being read out:
+  a GitHub pull request becomes "here's a link to P R 988", an issue "a link
+  to issue 7", other GitHub pages "a GitHub link", and anything else "a link".
+  "Here's" is added when the link follows a colon or starts a sentence.
+- List items (`- `, `* `, `+ `, `1. `) and new paragraphs get a short pause
+  (`[[slnc 500]]`) before them, and the list markers are dropped.
 
 Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`. Your entries
 override them.
