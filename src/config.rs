@@ -19,6 +19,7 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("into", "in to"),
     ("git", "ghit"),
     ("gitignore", "ghit ignore"),
+    ("cwd", "current working directory"),
 ];
 
 pub const EXAMPLE: &str = r#"# better-say configuration
