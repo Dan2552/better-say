@@ -1,0 +1,76 @@
+# better-say
+
+A drop-in replacement for macOS `say` that fixes pronunciation by substituting
+words before they're spoken, and speaks with a Siri voice. For example,
+`say id` pronounces "id" like the start of "idiot"; `better-say id` says "I D".
+
+```sh
+cargo install --path .
+better-say "what is your user id"
+better-say -r 220 -o notes.m4a -f notes.txt  # say's options work
+better-say -v Samantha "hello"               # -v uses one of say's voices
+echo "list the ids" | better-say
+better-say --dry-run "e.g. the session ID"   # prints: for example the session I D
+```
+
+## Siri voice
+
+`say` can't use Siri voices, and Apple's public speech API only offers them to
+Apple-signed programs (and truncates long Siri speech written to a buffer).
+better-say instead talks to `sirittsd`, the daemon Siri itself uses, through
+the private SiriTTSService framework. Being a private API, a macOS update
+could break it; if it does, better-say falls back to `say` with a warning.
+
+- The default voice is `siri:Leona` (South African English); `-v siri:Nora`
+  or `voice = "siri:Nora"` picks another, and `voice = "siri"` uses whichever
+  installed Siri voice matches your language. A named voice that isn't
+  installed yet is downloaded (~250–300 MB) the first time it's used.
+- Supports `-r` (approximate) and `-o` to `.aiff`, `.aifc`, `.wav`, `.caf` or
+  `.m4a`. `[[slnc N]]` pauses work; other `say` embedded commands are dropped.
+- Ctrl-C stops the speech, as with `say`.
+- Other `say` options (`-a`, `-n`, `-i`, `--progress`, audio format options)
+  fall back to `say`'s default voice with a warning, as does a Mac with no Siri
+  voice installed.
+
+### More Siri voices
+
+```sh
+better-say --siri-voices              # installed and downloadable voices
+better-say --download-voice Arthur    # ~300 MB, downloads in the background
+better-say -v siri:Arthur "hello"
+better-say --remove-voice Arthur
+```
+
+Downloads go through `sirittsd` too: better-say subscribes to voices under
+its own client id (`com.dan2552.better-say`), separately from Siri's voice,
+and macOS downloads them. `--remove-voice` drops the subscription; macOS
+deletes the files later unless something else (such as Siri) uses the voice.
+
+## Configuration
+
+Substitutions live in `~/.better-say.toml` (or the path in
+`$BETTER_SAY_CONFIG`). Run `better-say --init-config` to create an example.
+
+```toml
+# Set to false to ignore the built-in substitutions.
+defaults = true
+
+# "siri:<name>" (default "siri:Leona"), "siri" for any installed Siri voice
+# in your language, "system" for say's default voice, or a say voice name.
+voice = "siri:Leona"
+
+[substitutions]
+kubectl = "cube control"
+nginx = "engine x"
+"vs code" = "V S code"
+```
+
+- Matching is whole-word and case-insensitive: `id` matches `ID` and `user-id`,
+  but not `idle` or `user_id`.
+- Keys can contain spaces and punctuation (`"e.g."`, `"vs code"`).
+- Longer keys win, so `ids` is used before `id`.
+- A typographic apostrophe (`’`) matches a plain one (`'`).
+- `say` embedded commands such as `[[slnc 200]]` are left untouched.
+
+Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`. Your entries
+override them.
