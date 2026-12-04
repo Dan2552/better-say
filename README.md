@@ -4,8 +4,23 @@ A drop-in replacement for macOS `say` that fixes pronunciation by substituting
 words before they're spoken, and speaks with a Siri voice. For example,
 `say id` pronounces "id" like the start of "idiot"; `better-say id` says "I D".
 
+## Install
+
+Installs better-say as `say` in `/usr/local/bin`, in front of macOS's own
+`say` (needs [Rust](https://rustup.rs)):
+
 ```sh
-cargo install --path .
+tmp=$(mktemp -d) && git clone --depth 1 https://github.com/Dan2552/better-say.git "$tmp" && "$tmp/bin/install"; rm -rf "$tmp"
+```
+
+From a checkout, run `bin/install`. It asks for your password if
+`/usr/local/bin` isn't writable, and adds `/usr/local/bin` to `PATH` in
+`~/.zshrc` if it isn't already ahead of `/usr/bin`. To install as
+`better-say` instead, use `cargo install --path .`.
+
+## Usage
+
+```sh
 better-say "what is your user id"
 better-say -r 220 -o notes.m4a -f notes.txt  # say's options work
 better-say -v Samantha "hello"               # -v uses one of say's voices
