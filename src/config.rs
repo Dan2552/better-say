@@ -17,6 +17,8 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("i.e.", "that is"),
     ("here's", "here is"),
     ("into", "in to"),
+    ("git", "ghit"),
+    ("gitignore", "ghit ignore"),
 ];
 
 pub const EXAMPLE: &str = r#"# better-say configuration
