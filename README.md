@@ -87,5 +87,5 @@ nginx = "engine x"
 - A typographic apostrophe (`’`) matches a plain one (`'`).
 - `say` embedded commands such as `[[slnc 200]]` are left untouched.
 
-Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`. Your entries
+Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`. Your entries
 override them.
