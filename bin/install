@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds better-say and installs it as `say` in /usr/local/bin, ahead of
+# macOS's /usr/bin/say. better-say still calls /usr/bin/say directly for its
+# fallbacks, so the two don't loop.
+set -euo pipefail
+
+BIN_DIR="${BIN_DIR:-/usr/local/bin}"
+ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
+
+cd "$(dirname "$0")/.."
+
+if ! command -v cargo >/dev/null; then
+  echo "cargo not found. Install Rust from https://rustup.rs and try again." >&2
+  exit 1
+fi
+
+cargo build --release
+
+# /usr/local/bin is usually owned by root.
+sudo=""
+if ! mkdir -p "$BIN_DIR" 2>/dev/null || [[ ! -w "$BIN_DIR" ]]; then
+  sudo="sudo"
+  echo "Installing to $BIN_DIR needs sudo."
+fi
+$sudo mkdir -p "$BIN_DIR"
+$sudo install -m 755 target/release/better-say "$BIN_DIR/say"
+echo "Installed $BIN_DIR/say"
+
+# `say` only wins if BIN_DIR comes before /usr/bin in PATH.
+bin_dir_first() {
+  local dir IFS=:
+  for dir in $PATH; do
+    [[ $dir == "$BIN_DIR" ]] && return 0
+    [[ $dir == /usr/bin ]] && return 1
+  done
+  return 1
+}
+
+if ! bin_dir_first; then
+  line="export PATH=\"$BIN_DIR:\$PATH\""
+  if ! grep -qxF "$line" "$ZSHRC" 2>/dev/null; then
+    printf '\n# Added by better-say\n%s\n' "$line" >> "$ZSHRC"
+    echo "Added $BIN_DIR to PATH in $ZSHRC"
+  fi
+  echo "Open a new terminal (or run: source $ZSHRC) to use it."
+else
+  echo "Open a new terminal (or run: rehash) if \`say\` still runs /usr/bin/say."
+fi
