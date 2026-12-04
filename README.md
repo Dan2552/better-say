@@ -90,6 +90,25 @@ nginx = "engine x"
   a GitHub pull request becomes "here's a link to P R 988", an issue "a link
   to issue 7", other GitHub pages "a GitHub link", and anything else "a link".
   "Here's" is added when the link follows a colon or starts a sentence.
+  A GitHub commit link becomes "a link to commit starting with A 2 1".
+- Ranges are read with "to": `1..10`, `1..=10` and `main..feature` become
+  "1 to 10" and "main to feature". Three dots (`a21b3c4...b33c4d5`) only count
+  when there's a digit on both sides, so "wait...what" stays an ellipsis.
+- Commit hashes are read by their first three characters: "fixed in a21b3c4"
+  becomes "fixed in commit starting with A 2 1". A hash is a lowercase hex
+  word of 7–40 characters with at least one digit and one letter. A full
+  40-character hash always counts; a shortened one only inside a git
+  repository that has the commit.
+- UUIDs (`550e8400-e29b-41d4-a716-446655440000`) are read the same way: "UUID
+  starting with 5 5 0". "Commit" or "UUID" is left out when the text already
+  says it, e.g. "user id 550e8400-…" becomes "user I D starting with 5 5 0".
+- Inside a git repository, the handles of recent commit authors (on any
+  branch) are read as their first names: "thanks Dan2552" becomes "thanks
+  Daniel". A handle is an author name with no spaces, or the start of an
+  author's email address (including GitHub's `12345+Dan2552@users.noreply.github.com`),
+  and the first name comes from a commit with a full name and the same email
+  address. Handles that are dictionary words, such as `builder`, are left
+  alone.
 - List items (`- `, `* `, `+ `, `1. `) and new paragraphs get a short pause
   (`[[slnc 500]]`) before them, and the list markers are dropped.
 

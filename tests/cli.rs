@@ -378,3 +378,78 @@ fn exit_codes_are_propagated() {
     h.tool("afconvert", "#!/bin/sh\nexit 4\n");
     assert_eq!(h.run(&["-o", "x.aiff", "hi"], "").status.code(), Some(4));
 }
+
+/// Makes the harness directory a git repository with one commit by `author`,
+/// returning the commit's hash. better-say runs git through a fake that
+/// passes through to the real one.
+fn git_repo(h: &Harness, author: &str) -> String {
+    h.tool("git", "#!/bin/sh\nexec /usr/bin/git \"$@\"\n");
+    let git = |args: &[&str]| {
+        let out = Command::new("/usr/bin/git")
+            .args(args)
+            .current_dir(h.dir.path())
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{}", stderr(&out));
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    git(&["init", "-q"]);
+    git(&[
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "first",
+        "--author",
+        author,
+    ]);
+    git(&["rev-parse", "HEAD"])
+}
+
+#[test]
+fn reads_commits_and_authors_from_the_repository() {
+    let h = Harness::new(None);
+    let hash = git_repo(&h, "Daniel Inkpen <dan2552@gmail.com>");
+    let text = format!("{} by Dan2552, not 1234abc", &hash[..7]);
+    let out = h.run(&["--dry-run", &text], "");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        format!(
+            "Commit starting with {} by Daniel, not 1234abc\n",
+            hash[..3]
+                .chars()
+                .map(|c| c.to_uppercase().to_string())
+                .collect::<Vec<_>>()
+                .join(" ")
+        )
+    );
+}
+
+#[test]
+fn outside_a_repository_only_full_hashes_are_commits() {
+    let h = Harness::new(None);
+    let full = "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432";
+    let out = h.run(&["--dry-run", &format!("1234abc..{full} by Dan2552")], "");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "1234abc to commit starting with 9 F 8 by Dan2552\n"
+    );
+}
+
+#[test]
+fn reads_uuids_by_their_start() {
+    let h = Harness::new(None);
+    let out = h.run(
+        &[
+            "--dry-run",
+            "uuid 550e8400-e29b-41d4-a716-446655440000, or 650e8400-e29b-41d4-a716-446655440000",
+        ],
+        "",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "U U I D starting with 5 5 0, or U U I D starting with 6 5 0\n"
+    );
+}
