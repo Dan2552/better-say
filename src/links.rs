@@ -1,3 +1,5 @@
+use crate::hashes;
+
 /// Replaces URLs with a short spoken description, so that
 /// "Merged: https://github.com/o/r/pull/988" is spoken as
 /// "Merged: here's a link to P R 988" rather than letter by letter.
@@ -65,12 +67,15 @@ fn description(url: &str) -> String {
 
     let path = path.split(['?', '#']).next().unwrap_or("");
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
-    if let [_owner, _repo, kind, number, ..] = segments[..]
-        && number.chars().all(|c| c.is_ascii_digit())
-    {
+    if let [_owner, _repo, kind, id, ..] = segments[..] {
+        let number = id.chars().all(|c| c.is_ascii_digit());
+        let hash = id.len() >= 7 && id.chars().all(|c| c.is_ascii_hexdigit());
         match kind {
-            "pull" => return format!("a link to P R {number}"),
-            "issues" => return format!("a link to issue {number}"),
+            "pull" if number => return format!("a link to P R {id}"),
+            "issues" if number => return format!("a link to issue {id}"),
+            "commit" if hash => {
+                return format!("a link to commit starting with {}", hashes::spell(&id[..3]));
+            }
             _ => {}
         }
     }
@@ -96,6 +101,14 @@ mod tests {
         assert_eq!(
             describe("https://github.com/o/r/pull/12/files#diff-1"),
             "Here's a link to P R 12"
+        );
+    }
+
+    #[test]
+    fn describes_commits() {
+        assert_eq!(
+            describe("Pushed https://github.com/o/r/commit/a21b3c4d5e6f"),
+            "Pushed a link to commit starting with A 2 1"
         );
     }
 

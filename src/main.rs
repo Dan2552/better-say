@@ -1,8 +1,12 @@
 mod args;
+mod authors;
 mod caf;
 mod config;
+mod git;
+mod hashes;
 mod links;
 mod pauses;
+mod ranges;
 mod siri;
 mod siri_service;
 mod ssml;
@@ -23,9 +27,12 @@ better-say: a drop-in replacement for macOS `say` that fixes pronunciation
 Usage: better-say [say options] [-f file | string ...]
 
 Links are read as a short description, e.g. \"here's a link to P R 988\" for
-a GitHub pull request. Then words are replaced (whole word, case-insensitive)
-using the built-in defaults plus your own entries in ~/.better-say.toml (or
-$BETTER_SAY_CONFIG), and the text is spoken with a Siri voice: Leona, unless
+a GitHub pull request; ranges like 1..10 as \"1 to 10\"; and commit hashes
+and UUIDs by their start, e.g. \"commit starting with A 2 1\". In a git
+repository, commit authors' handles (e.g. Dan2552) are read as their first
+names. Then words are replaced (whole word,
+case-insensitive) using the built-in defaults plus your own entries in
+~/.better-say.toml (or $BETTER_SAY_CONFIG), and the text is spoken with a Siri voice: Leona, unless
 you choose another with -v siri:<name> or voice = \"siri:<name>\" in the
 config. A Siri voice that isn't installed is downloaded the first time it's
 used. All of say's options are supported; see `man say`.
@@ -101,10 +108,17 @@ fn run() -> Result<ExitCode, String> {
         } => {
             let config = config::load()?;
             let voice = options.voice.clone().or(config.voice);
+            let repo = git::Repo::find();
+            let authors = repo
+                .as_ref()
+                .map(|repo| authors::substitutions(&repo.authors()));
             let out = |text: &str| {
-                let text = config
-                    .substitutions
-                    .apply(&pauses::add(&links::describe(text)));
+                let text = hashes::describe_uuids(&ranges::describe(&links::describe(text)));
+                let mut text = describe_commits(&text, repo.as_ref());
+                if let Some(authors) = &authors {
+                    text = authors.apply(&text);
+                }
+                let text = config.substitutions.apply(&pauses::add(&text));
                 if dry_run {
                     println!("{text}");
                     Ok(ExitCode::SUCCESS)
@@ -142,6 +156,15 @@ fn run() -> Result<ExitCode, String> {
     }
 
     Ok(ExitCode::SUCCESS)
+}
+
+/// A full hash is always read as a commit, but an abbreviated one only inside
+/// a repository where git knows it.
+fn describe_commits(text: &str, repo: Option<&git::Repo>) -> String {
+    let known = repo
+        .map(|repo| repo.commits(&hashes::candidates(text)))
+        .unwrap_or_default();
+    hashes::describe_commits(text, |hash| hash.len() == 40 || known.contains(hash))
 }
 
 fn config_path() -> Result<std::path::PathBuf, String> {
