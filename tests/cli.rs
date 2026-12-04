@@ -380,8 +380,8 @@ fn exit_codes_are_propagated() {
 }
 
 /// Makes the harness directory a git repository with one commit by `author`,
-/// returning the commit's hash. better-say runs git through a fake that
-/// passes through to the real one.
+/// returning the commit's hash, which is always the same for the same author.
+/// better-say runs git through a fake that passes through to the real one.
 fn git_repo(h: &Harness, author: &str) -> String {
     h.tool("git", "#!/bin/sh\nexec /usr/bin/git \"$@\"\n");
     let git = |args: &[&str]| {
@@ -390,6 +390,10 @@ fn git_repo(h: &Harness, author: &str) -> String {
             .current_dir(h.dir.path())
             .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_COMMITTER_NAME", "Test")
+            .env("GIT_COMMITTER_EMAIL", "test@example.com")
+            .env("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z")
+            .env("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z")
             .output()
             .unwrap();
         assert!(out.status.success(), "{}", stderr(&out));
@@ -412,18 +416,11 @@ fn git_repo(h: &Harness, author: &str) -> String {
 fn reads_commits_and_authors_from_the_repository() {
     let h = Harness::new(None);
     let hash = git_repo(&h, "Daniel Inkpen <dan2552@gmail.com>");
-    let text = format!("{} by Dan2552, not 1234abc", &hash[..7]);
-    let out = h.run(&["--dry-run", &text], "");
+    assert_eq!(hash, "d98f06524815b75098a0c91a538d9eb2f4ae9241");
+    let out = h.run(&["--dry-run", "d98f065 by Dan2552, not 1234abc"], "");
     assert_eq!(
         String::from_utf8_lossy(&out.stdout),
-        format!(
-            "Commit starting with {} by Daniel, not 1234abc\n",
-            hash[..3]
-                .chars()
-                .map(|c| c.to_uppercase().to_string())
-                .collect::<Vec<_>>()
-                .join(" ")
-        )
+        "Commit starting with D 9 8 by Daniel, not 1234abc\n"
     );
 }
 
