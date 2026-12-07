@@ -115,5 +115,5 @@ nginx = "engine x"
 - List items (`- `, `* `, `+ `, `1. `) and new paragraphs get a short pause
   (`[[slnc 500]]`) before them, and the list markers are dropped.
 
-Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `cwd`, `api`, `apis`, `ascii`, `kubernetes`, `k8s`, `i18n`. Your entries
+Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `cwd`, `api`, `apis`, `ascii`, `kubernetes`, `k8s`, `i18n`, `json`. Your entries
 override them.

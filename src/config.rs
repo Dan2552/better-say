@@ -26,6 +26,7 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("kubernetes", "koober-neteez"),
     ("k8s", "koober-neteez"),
     ("i18n", "internationalization"),
+    ("json", "Jason"),
 ];
 
 /// Defaults that also match inside a word: "OpenAPI" -> "Open A P I".
@@ -142,6 +143,7 @@ mod tests {
             "koober-neteez and Koober-neteez"
         );
         assert_eq!(s.apply("ASCII i18n"), "Aski internationalization");
+        assert_eq!(s.apply("parse the JSON"), "parse the Jason");
     }
 
     #[test]
