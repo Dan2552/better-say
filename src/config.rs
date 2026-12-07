@@ -27,6 +27,8 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("k8s", "koober-neteez"),
     ("i18n", "internationalization"),
     ("json", "Jason"),
+    ("subagent", "sub agent"),
+    ("subagents", "sub agents"),
     ("(a)", "(A)"),
 ];
 
@@ -145,6 +147,10 @@ mod tests {
         );
         assert_eq!(s.apply("ASCII i18n"), "Aski internationalization");
         assert_eq!(s.apply("parse the JSON"), "parse the Jason");
+        assert_eq!(
+            s.apply("a Subagent spawns subagents"),
+            "a Sub agent spawns sub agents"
+        );
         assert_eq!(s.apply("(a) one, (b) two"), "(A) one, (b) two");
     }
 
