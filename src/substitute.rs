@@ -3,6 +3,8 @@
 pub struct Substitutions {
     // Sorted longest key first so that e.g. "ids" wins over "id".
     entries: Vec<(Vec<char>, String)>,
+    // Keys that also match inside a word, e.g. "api" in "OpenAPI".
+    within_words: Vec<Vec<char>>,
 }
 
 impl Substitutions {
@@ -18,7 +20,25 @@ impl Substitutions {
             .filter(|(k, _)| !k.is_empty())
             .collect();
         entries.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
-        Self { entries }
+        Self {
+            entries,
+            within_words: Vec::new(),
+        }
+    }
+
+    /// Lets `keys` also match inside a word, when written in capitals in a
+    /// word that isn't all capitals: "OpenAPI" -> "Open A P I", but "rapid"
+    /// and "RAPID" are left alone.
+    pub fn within_words<I, K>(mut self, keys: I) -> Self
+    where
+        I: IntoIterator<Item = K>,
+        K: AsRef<str>,
+    {
+        self.within_words.extend(
+            keys.into_iter()
+                .map(|k| k.as_ref().to_lowercase().chars().collect()),
+        );
+        self
     }
 
     pub fn apply(&self, text: &str) -> String {
@@ -35,7 +55,12 @@ impl Substitutions {
                 continue;
             }
 
-            if let Some((len, replacement)) = self.match_at(&chars, i) {
+            if let Some((len, replacement, within_word)) = self.match_at(&chars, i) {
+                // Split it from the rest of the word: "OpenAPIKey" -> "Open A P I Key",
+                // but "APIs" -> "A P Is".
+                if within_word && i > 0 && is_word(chars[i - 1]) {
+                    out.push(' ');
+                }
                 // Keep a capital at the start of a sentence: "Here's" -> "Here is".
                 let mut replacement = replacement.chars();
                 if let Some(first) = replacement.next() {
@@ -47,6 +72,13 @@ impl Substitutions {
                 }
                 out.extend(replacement);
                 i += len;
+                if within_word
+                    && chars
+                        .get(i)
+                        .is_some_and(|&c| is_word(c) && !c.is_lowercase())
+                {
+                    out.push(' ');
+                }
                 continue;
             }
 
@@ -57,15 +89,14 @@ impl Substitutions {
         out
     }
 
-    fn match_at(&self, chars: &[char], start: usize) -> Option<(usize, &str)> {
+    /// The length of the key matching at `start`, its replacement, and
+    /// whether it matched inside a word.
+    fn match_at(&self, chars: &[char], start: usize) -> Option<(usize, &str, bool)> {
         let prev = start.checked_sub(1).map(|p| chars[p]);
 
         for (key, replacement) in &self.entries {
             let end = start + key.len();
             if end > chars.len() {
-                continue;
-            }
-            if is_word(key[0]) && prev.is_some_and(is_word) {
                 continue;
             }
             if !key
@@ -75,14 +106,36 @@ impl Substitutions {
             {
                 continue;
             }
-            if is_word(key[key.len() - 1]) && chars.get(end).copied().is_some_and(is_word) {
-                continue;
+            let whole_word = !(is_word(key[0]) && prev.is_some_and(is_word))
+                && !(is_word(key[key.len() - 1]) && chars.get(end).copied().is_some_and(is_word));
+            if whole_word {
+                return Some((key.len(), replacement, false));
             }
-            return Some((key.len(), replacement));
+            if self.within_words.contains(key) && capitals_in_mixed_case(chars, start, end) {
+                return Some((key.len(), replacement, true));
+            }
         }
 
         None
     }
+}
+
+/// Whether `chars[start..end]` has no lowercase letters, but the word
+/// around it does.
+fn capitals_in_mixed_case(chars: &[char], start: usize, end: usize) -> bool {
+    if chars[start..end].iter().any(|c| c.is_lowercase()) {
+        return false;
+    }
+    let word_start = (0..start)
+        .rev()
+        .take_while(|&j| is_word(chars[j]))
+        .last()
+        .unwrap_or(start);
+    let word_end = (end..chars.len())
+        .take_while(|&j| is_word(chars[j]))
+        .last()
+        .map_or(end, |j| j + 1);
+    chars[word_start..word_end].iter().any(|c| c.is_lowercase())
 }
 
 fn find_command_end(chars: &[char], from: usize) -> usize {
@@ -177,6 +230,22 @@ mod tests {
         let s = subs(&[("slnc", "silence"), ("id", "I D")]);
         assert_eq!(s.apply("id [[slnc 200]] id"), "I D [[slnc 200]] I D");
         assert_eq!(s.apply("id [[slnc"), "I D [[slnc");
+    }
+
+    #[test]
+    fn matches_capitals_inside_mixed_case_words() {
+        let s = subs(&[("api", "A P I"), ("id", "I D")]).within_words(["api"]);
+        assert_eq!(s.apply("OpenAPI"), "Open A P I");
+        assert_eq!(
+            s.apply("the APIKey for WebAPIs"),
+            "the A P I Key for Web A P Is"
+        );
+        assert_eq!(s.apply("an api, an API"), "an A P I, an A P I");
+        assert_eq!(
+            s.apply("rapid capital RAPID Openapi"),
+            "rapid capital RAPID Openapi"
+        );
+        assert_eq!(s.apply("userID"), "userID");
     }
 
     #[test]

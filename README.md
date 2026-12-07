@@ -84,6 +84,9 @@ nginx = "engine x"
   but not `idle` or `user_id`.
 - Keys can contain spaces and punctuation (`"e.g."`, `"vs code"`).
 - Longer keys win, so `ids` is used before `id`.
+- The built-in `api` also matches inside a word when it's in capitals and the
+  word isn't: `OpenAPI` becomes "Open A P I" and `APIKey` "A P I Key", but
+  `rapid` is left alone.
 - A typographic apostrophe (`’`) matches a plain one (`'`).
 - `say` embedded commands such as `[[slnc 200]]` are left untouched.
 - Links are replaced first with a short description instead of being read out:
@@ -112,5 +115,5 @@ nginx = "engine x"
 - List items (`- `, `* `, `+ `, `1. `) and new paragraphs get a short pause
   (`[[slnc 500]]`) before them, and the list markers are dropped.
 
-Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `cwd`. Your entries
+Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `cwd`, `api`, `apis`, `ascii`, `kubernetes`, `k8s`, `i18n`. Your entries
 override them.

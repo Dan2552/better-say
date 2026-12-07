@@ -20,7 +20,16 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("git", "ghit"),
     ("gitignore", "ghit ignore"),
     ("cwd", "current working directory"),
+    ("api", "A P I"),
+    ("apis", "A P Is"),
+    ("ascii", "aski"),
+    ("kubernetes", "koober-neteez"),
+    ("k8s", "koober-neteez"),
+    ("i18n", "internationalization"),
 ];
+
+/// Defaults that also match inside a word: "OpenAPI" -> "Open A P I".
+const WITHIN_WORDS: &[&str] = &["api"];
 
 pub const EXAMPLE: &str = r#"# better-say configuration
 #
@@ -108,7 +117,8 @@ fn parse(s: &str) -> Result<Config, String> {
     }
 
     Ok(Config {
-        substitutions: Substitutions::new(merged),
+        substitutions: Substitutions::new(merged)
+            .within_words(WITHIN_WORDS.iter().filter(|_| file.defaults)),
         voice: match file.voice.as_str() {
             "system" => None,
             _ => Some(file.voice),
@@ -126,6 +136,20 @@ mod tests {
         assert_eq!(s.apply("my id"), "my I D");
         assert_eq!(s.apply("Here's one"), "Here is one");
         assert_eq!(s.apply("look into it"), "look in to it");
+        assert_eq!(s.apply("the OpenAPI spec"), "the Open A P I spec");
+        assert_eq!(
+            s.apply("k8s and Kubernetes"),
+            "koober-neteez and Koober-neteez"
+        );
+        assert_eq!(s.apply("ASCII i18n"), "Aski internationalization");
+    }
+
+    #[test]
+    fn default_api_matches_inside_words_but_not_rapid() {
+        let s = parse("").unwrap().substitutions;
+        assert_eq!(s.apply("OpenAPI"), "Open A P I");
+        assert_eq!(s.apply("APIKey"), "A P I Key");
+        assert_eq!(s.apply("a rapid fix"), "a rapid fix");
     }
 
     #[test]
@@ -141,7 +165,7 @@ mod tests {
         let s = parse("defaults = false\n[substitutions]\nnginx = \"engine x\"\n")
             .unwrap()
             .substitutions;
-        assert_eq!(s.apply("nginx id"), "engine x id");
+        assert_eq!(s.apply("nginx id OpenAPI"), "engine x id OpenAPI");
     }
 
     #[test]
