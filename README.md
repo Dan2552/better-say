@@ -97,6 +97,9 @@ nginx = "engine x"
 - Ranges are read with "to": `1..10`, `1..=10` and `main..feature` become
   "1 to 10" and "main to feature". Three dots (`a21b3c4...b33c4d5`) only count
   when there's a digit on both sides, so "wait...what" stays an ellipsis.
+- Plural numbers get an apostrophe: `403s` becomes "403's", which the Siri
+  voice reads as "four hundred and threes" instead of "four hundred and three
+  S". Only a whole word of digits and a lowercase `s` counts.
 - Commit hashes are read by their first three characters: "fixed in a21b3c4"
   becomes "fixed in commit starting with A 2 1". A hash is a lowercase hex
   word of 7–40 characters with at least one digit and one letter. A full

@@ -5,6 +5,7 @@ mod config;
 mod git;
 mod hashes;
 mod links;
+mod numbers;
 mod pauses;
 mod ranges;
 mod siri;
@@ -27,10 +28,10 @@ better-say: a drop-in replacement for macOS `say` that fixes pronunciation
 Usage: better-say [say options] [-f file | string ...]
 
 Links are read as a short description, e.g. \"here's a link to P R 988\" for
-a GitHub pull request; ranges like 1..10 as \"1 to 10\"; and commit hashes
-and UUIDs by their start, e.g. \"commit starting with A 2 1\". In a git
-repository, commit authors' handles (e.g. Dan2552) are read as their first
-names. Then words are replaced (whole word,
+a GitHub pull request; ranges like 1..10 as \"1 to 10\"; plural numbers
+like 403s as \"403's\"; and commit hashes and UUIDs by their start, e.g.
+\"commit starting with A 2 1\". In a git repository, commit authors' handles
+(e.g. Dan2552) are read as their first names. Then words are replaced (whole word,
 case-insensitive) using the built-in defaults plus your own entries in
 ~/.better-say.toml (or $BETTER_SAY_CONFIG), and the text is spoken with a Siri voice: Leona, unless
 you choose another with -v siri:<name> or voice = \"siri:<name>\" in the
@@ -113,7 +114,9 @@ fn run() -> Result<ExitCode, String> {
                 .as_ref()
                 .map(|repo| authors::substitutions(&repo.authors()));
             let out = |text: &str| {
-                let text = hashes::describe_uuids(&ranges::describe(&links::describe(text)));
+                let text = hashes::describe_uuids(&numbers::describe_plurals(&ranges::describe(
+                    &links::describe(text),
+                )));
                 let mut text = describe_commits(&text, repo.as_ref());
                 if let Some(authors) = &authors {
                     text = authors.apply(&text);

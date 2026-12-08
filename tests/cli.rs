@@ -344,6 +344,16 @@ fn links_are_described_before_substitutions() {
 }
 
 #[test]
+fn plural_numbers_get_an_apostrophe() {
+    let h = Harness::new(None);
+    let out = h.run(&["--dry-run", "Rust handles 403s differently"], "");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "Rust handles 403's differently\n"
+    );
+}
+
+#[test]
 fn list_items_get_a_pause() {
     let h = Harness::new(None);
     h.run(&[], "Merged:\n- one\n- two\n");
