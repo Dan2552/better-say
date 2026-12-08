@@ -19,6 +19,7 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("into", "in to"),
     ("git", "ghit"),
     ("gitignore", "ghit ignore"),
+    ("github", "Ghit Hub"),
     ("cwd", "current working directory"),
     ("api", "A P I"),
     ("apis", "A P Is"),
@@ -147,6 +148,10 @@ mod tests {
         );
         assert_eq!(s.apply("ASCII i18n"), "Aski internationalization");
         assert_eq!(s.apply("parse the JSON"), "parse the Jason");
+        assert_eq!(
+            s.apply("GitHub, github and GITHUB's"),
+            "Ghit Hub, Ghit Hub and Ghit Hub's"
+        );
         assert_eq!(
             s.apply("a Subagent spawns subagents"),
             "a Sub agent spawns sub agents"

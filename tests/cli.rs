@@ -344,6 +344,22 @@ fn links_are_described_before_substitutions() {
 }
 
 #[test]
+fn numbers_ending_in_s_are_seconds_or_plurals() {
+    let h = Harness::new(None);
+    let out = h.run(
+        &[
+            "--dry-run",
+            "Rust handles 403s differently; wait 5s, sleep 30s",
+        ],
+        "",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "Rust handles 403's differently; wait 5 seconds, sleep 30 seconds\n"
+    );
+}
+
+#[test]
 fn list_items_get_a_pause() {
     let h = Harness::new(None);
     h.run(&[], "Merged:\n- one\n- two\n");
