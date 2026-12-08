@@ -28,8 +28,8 @@ better-say: a drop-in replacement for macOS `say` that fixes pronunciation
 Usage: better-say [say options] [-f file | string ...]
 
 Links are read as a short description, e.g. \"here's a link to P R 988\" for
-a GitHub pull request; ranges like 1..10 as \"1 to 10\"; plural numbers
-like 403s as \"403's\"; and commit hashes and UUIDs by their start, e.g.
+a GitHub pull request; ranges like 1..10 as \"1 to 10\"; numbers like 5s as
+seconds and 403s as a plural; and commit hashes and UUIDs by their start, e.g.
 \"commit starting with A 2 1\". In a git repository, commit authors' handles
 (e.g. Dan2552) are read as their first names. Then words are replaced (whole word,
 case-insensitive) using the built-in defaults plus your own entries in
@@ -114,7 +114,7 @@ fn run() -> Result<ExitCode, String> {
                 .as_ref()
                 .map(|repo| authors::substitutions(&repo.authors()));
             let out = |text: &str| {
-                let text = hashes::describe_uuids(&numbers::describe_plurals(&ranges::describe(
+                let text = hashes::describe_uuids(&numbers::describe(&ranges::describe(
                     &links::describe(text),
                 )));
                 let mut text = describe_commits(&text, repo.as_ref());
