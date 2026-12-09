@@ -40,6 +40,8 @@ could break it; if it does, better-say falls back to `say` with a warning.
   or `voice = "siri:Nora"` picks another, and `voice = "siri"` uses whichever
   installed Siri voice matches your language. A named voice that isn't
   installed yet is downloaded (~250–300 MB) the first time it's used.
+- Speaks at 210 words per minute by default, 20% faster than `say`'s normal
+  175. Set `rate` in the config to change it; `-r` still wins.
 - Supports `-r` (approximate) and `-o` to `.aiff`, `.aifc`, `.wav`, `.caf` or
   `.m4a`. `[[slnc N]]` pauses work; other `say` embedded commands are dropped.
 - Ctrl-C stops the speech, as with `say`.
@@ -73,6 +75,10 @@ defaults = true
 # "siri:<name>" (default "siri:Leona"), "siri" for any installed Siri voice
 # in your language, "system" for say's default voice, or a say voice name.
 voice = "siri:Leona"
+
+# Words per minute, like say's -r (default 210; say's normal rate is 175).
+# Also used for say's voices. A rate given with -r wins.
+rate = 210
 
 [substitutions]
 kubectl = "cube control"
@@ -124,5 +130,5 @@ nginx = "engine x"
 - List items (`- `, `* `, `+ `, `1. `) and new paragraphs get a short pause
   (`[[slnc 500]]`) before them, and the list markers are dropped.
 
-Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `github`, `cwd`, `api`, `apis`, `ascii`, `kubernetes`, `k8s`, `i18n`, `json`, `subagent`, `subagents`, `(a)`. Your entries
+Built-in defaults: `id`, `ids`, `uuid`, `uuids`, `e.g.`, `i.e.`, `here's`, `into`, `git`, `gitignore`, `github`, `cwd`, `api`, `apis`, `ascii`, `kubernetes`, `k8s`, `i18n`, `json`, `database`, `databases`, `subagent`, `subagents`, `(a)`. Your entries
 override them.

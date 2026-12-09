@@ -117,7 +117,7 @@ fn speaks_with_siri_by_default() {
         [
             "speak",
             "en-ZA Leona",
-            "",
+            "1.2",
             "<speak>what is your I D</speak>"
         ]
     );
@@ -274,21 +274,38 @@ fn explicit_voice_uses_say() {
 }
 
 #[test]
+fn config_can_choose_the_rate() {
+    let h = Harness::new(Some("rate = 175\n"));
+    h.run(&["hi"], "");
+    assert_eq!(h.siri_request().unwrap()[2], "1");
+
+    let h = Harness::new(Some("voice = \"system\"\nrate = 190\n"));
+    h.run(&["-r", "250", "hi"], "");
+    assert_eq!(h.args_of("say").unwrap(), ["-r", "250", "-f", "-"]);
+}
+
+#[test]
 fn config_can_choose_system_or_named_voice() {
     let h = Harness::new(Some(SYSTEM_VOICE));
     h.run(&["hi"], "");
-    assert_eq!(h.args_of("say").unwrap(), ["-f", "-"]);
+    assert_eq!(h.args_of("say").unwrap(), ["-r", "210", "-f", "-"]);
 
     let h = Harness::new(Some("voice = \"Daniel\"\n"));
     h.run(&["hi"], "");
-    assert_eq!(h.args_of("say").unwrap(), ["-v", "Daniel", "-f", "-"]);
+    assert_eq!(
+        h.args_of("say").unwrap(),
+        ["-v", "Daniel", "-r", "210", "-f", "-"]
+    );
 }
 
 #[test]
 fn options_siri_cant_handle_fall_back_to_say() {
     let h = Harness::new(None);
     let out = h.run(&["-a", "2", "hi"], "");
-    assert_eq!(h.args_of("say").unwrap(), ["-a", "2", "-f", "-"]);
+    assert_eq!(
+        h.args_of("say").unwrap(),
+        ["-r", "210", "-a", "2", "-f", "-"]
+    );
     assert_eq!(h.siri_request(), None);
     assert!(stderr(&out).contains("doesn't support -a 2"));
 }
