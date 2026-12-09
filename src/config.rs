@@ -54,6 +54,10 @@ defaults = true
 # "Daniel". A voice given with -v on the command line wins.
 voice = "siri:Leona"
 
+# Speaking rate in words per minute, like say's -r. say's normal rate is 175;
+# the default, 210, is 20% faster. A rate given with -r wins.
+rate = 210
+
 [substitutions]
 # id = "I D"
 # kubectl = "cube control"
@@ -65,6 +69,8 @@ pub struct Config {
     /// The voice to use when none is given with `-v`; `None` means say's
     /// default voice.
     pub voice: Option<String>,
+    /// Words per minute, used when none is given with `-r`.
+    pub rate: f32,
 }
 
 #[derive(Deserialize)]
@@ -74,6 +80,8 @@ struct ConfigFile {
     defaults: bool,
     #[serde(default = "default_voice")]
     voice: String,
+    #[serde(default = "default_rate")]
+    rate: f32,
     #[serde(default)]
     substitutions: BTreeMap<String, String>,
 }
@@ -84,6 +92,11 @@ fn default_true() -> bool {
 
 fn default_voice() -> String {
     "siri:Leona".to_string()
+}
+
+/// 20% faster than `say`'s normal 175 words per minute.
+fn default_rate() -> f32 {
+    210.0
 }
 
 /// `$BETTER_SAY_CONFIG` if set, otherwise `~/.better-say.toml`.
@@ -112,6 +125,9 @@ pub fn load() -> Result<Config, String> {
 
 fn parse(s: &str) -> Result<Config, String> {
     let file: ConfigFile = toml::from_str(s).map_err(|e| e.to_string())?;
+    if !file.rate.is_finite() || file.rate <= 0.0 {
+        return Err(format!("rate must be more than 0, not {}", file.rate));
+    }
 
     let mut merged: BTreeMap<String, String> = BTreeMap::new();
     if file.defaults {
@@ -130,6 +146,7 @@ fn parse(s: &str) -> Result<Config, String> {
             "system" => None,
             _ => Some(file.voice),
         },
+        rate: file.rate,
     })
 }
 
@@ -187,6 +204,15 @@ mod tests {
             .unwrap()
             .substitutions;
         assert_eq!(s.apply("nginx id OpenAPI"), "engine x id OpenAPI");
+    }
+
+    #[test]
+    fn rate_defaults_to_210() {
+        assert_eq!(parse("").unwrap().rate, 210.0);
+        assert_eq!(parse("rate = 175").unwrap().rate, 175.0);
+        assert_eq!(parse("rate = 192.5").unwrap().rate, 192.5);
+        assert!(parse("rate = 0").is_err());
+        assert!(parse("rate = \"fast\"").is_err());
     }
 
     #[test]

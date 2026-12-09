@@ -36,7 +36,9 @@ case-insensitive) using the built-in defaults plus your own entries in
 ~/.better-say.toml (or $BETTER_SAY_CONFIG), and the text is spoken with a Siri voice: Leona, unless
 you choose another with -v siri:<name> or voice = \"siri:<name>\" in the
 config. A Siri voice that isn't installed is downloaded the first time it's
-used. All of say's options are supported; see `man say`.
+used. Speech is 20% faster than say's normal rate (210 words per minute rather
+than 175); change it with -r or rate = <words per minute> in the config. All
+of say's options are supported; see `man say`.
 
 The Siri voice supports -r and -o (.aiff, .aifc, .wav, .caf or .m4a). Other
 say options, or -v <voice>, use say's own voices instead. Set
@@ -109,6 +111,10 @@ fn run() -> Result<ExitCode, String> {
         } => {
             let config = config::load()?;
             let voice = options.voice.clone().or(config.voice);
+            let options = SayOptions {
+                rate: options.rate.or_else(|| Some(config.rate.to_string())),
+                ..options
+            };
             let repo = git::Repo::find();
             let authors = repo
                 .as_ref()
