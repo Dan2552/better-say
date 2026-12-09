@@ -28,6 +28,8 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("k8s", "koober-neteez"),
     ("i18n", "internationalization"),
     ("json", "Jason"),
+    ("database", "daytabase"),
+    ("databases", "daytabases"),
     ("subagent", "sub agent"),
     ("subagents", "sub agents"),
     ("(a)", "(A)"),
@@ -148,6 +150,10 @@ mod tests {
         );
         assert_eq!(s.apply("ASCII i18n"), "Aski internationalization");
         assert_eq!(s.apply("parse the JSON"), "parse the Jason");
+        assert_eq!(
+            s.apply("Database and databases"),
+            "Daytabase and daytabases"
+        );
         assert_eq!(
             s.apply("GitHub, github and GITHUB's"),
             "Ghit Hub, Ghit Hub and Ghit Hub's"
