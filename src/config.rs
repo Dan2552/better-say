@@ -23,6 +23,8 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("cwd", "current working directory"),
     ("api", "A P I"),
     ("apis", "A P Is"),
+    ("uri", "U R I"),
+    ("uris", "U R Is"),
     ("ascii", "aski"),
     ("kubernetes", "koober-neteez"),
     ("k8s", "koober-neteez"),
@@ -32,11 +34,15 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("databases", "daytabases"),
     ("subagent", "sub agent"),
     ("subagents", "sub agents"),
+    ("walkthrough", "walk through"),
+    ("walkthroughs", "walk throughs"),
+    ("dockerfile", "docker file"),
+    ("dockerfiles", "docker files"),
     ("(a)", "(A)"),
 ];
 
 /// Defaults that also match inside a word: "OpenAPI" -> "Open A P I".
-const WITHIN_WORDS: &[&str] = &["api"];
+const WITHIN_WORDS: &[&str] = &["api", "uri"];
 
 pub const EXAMPLE: &str = r#"# better-say configuration
 #
@@ -161,6 +167,7 @@ mod tests {
         assert_eq!(s.apply("Here's one"), "Here is one");
         assert_eq!(s.apply("look into it"), "look in to it");
         assert_eq!(s.apply("the OpenAPI spec"), "the Open A P I spec");
+        assert_eq!(s.apply("the redirectURI"), "the redirect U R I");
         assert_eq!(
             s.apply("k8s and Kubernetes"),
             "koober-neteez and Koober-neteez"
