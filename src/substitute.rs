@@ -57,7 +57,7 @@ impl Substitutions {
 
             if let Some((len, replacement, within_word)) = self.match_at(&chars, i) {
                 // Split it from the rest of the word: "OpenAPIKey" -> "Open A P I Key",
-                // but "APIs" -> "A P Is".
+                // but "APIs" -> "A P I's".
                 if within_word && i > 0 && is_word(chars[i - 1]) {
                     out.push(' ');
                 }
@@ -78,6 +78,13 @@ impl Substitutions {
                         .is_some_and(|&c| is_word(c) && !c.is_lowercase())
                 {
                     out.push(' ');
+                }
+                // A plural ends "I's", not "Is", which voices read as "is".
+                if within_word
+                    && chars.get(i) == Some(&'s')
+                    && !chars.get(i + 1).copied().is_some_and(is_word)
+                {
+                    out.push('\'');
                 }
                 continue;
             }
@@ -238,7 +245,7 @@ mod tests {
         assert_eq!(s.apply("OpenAPI"), "Open A P I");
         assert_eq!(
             s.apply("the APIKey for WebAPIs"),
-            "the A P I Key for Web A P Is"
+            "the A P I Key for Web A P I's"
         );
         assert_eq!(s.apply("an api, an API"), "an A P I, an A P I");
         assert_eq!(

@@ -22,9 +22,9 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("github", "Ghit Hub"),
     ("cwd", "current working directory"),
     ("api", "A P I"),
-    ("apis", "A P Is"),
+    ("apis", "A P I's"),
     ("uri", "U R I"),
-    ("uris", "U R Is"),
+    ("uris", "U R I's"),
     ("ascii", "aski"),
     ("kubernetes", "koober-neteez"),
     ("k8s", "koober-neteez"),
@@ -168,6 +168,10 @@ mod tests {
         assert_eq!(s.apply("look into it"), "look in to it");
         assert_eq!(s.apply("the OpenAPI spec"), "the Open A P I spec");
         assert_eq!(s.apply("the redirectURI"), "the redirect U R I");
+        assert_eq!(
+            s.apply("APIs and redirectURIs"),
+            "A P I's and redirect U R I's"
+        );
         assert_eq!(
             s.apply("k8s and Kubernetes"),
             "koober-neteez and Koober-neteez"
