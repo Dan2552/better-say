@@ -54,6 +54,39 @@ pub fn describe(text: &str) -> String {
     out
 }
 
+/// Reads "no" before a number as the word, rather than the "No." that voices
+/// read as "number": "no 429" -> "know 429". "No. 5" is left alone.
+pub fn spell_no(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+
+    while i < chars.len() {
+        let word = &chars[i..chars.len().min(i + 2)];
+        let gap = chars[i + word.len()..]
+            .iter()
+            .take_while(|c| c.is_whitespace())
+            .count();
+        if word.iter().collect::<String>().eq_ignore_ascii_case("no")
+            && (i == 0 || !is_word(chars[i - 1]))
+            && gap > 0
+            && chars.get(i + 2 + gap).is_some_and(char::is_ascii_digit)
+        {
+            out.push_str(match word {
+                ['N', 'O'] => "KNOW",
+                ['N', _] => "Know",
+                _ => "know",
+            });
+            i += 2;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+
+    out
+}
+
 /// Words that make a number before them seconds: "30s later".
 const BEFORE: &[&str] = &["ago", "later"];
 
@@ -183,6 +216,20 @@ mod tests {
             describe("after the 90s; 500s. Later"),
             "after the 90's; 500's. Later"
         );
+    }
+
+    #[test]
+    fn spells_no_before_a_number() {
+        assert_eq!(
+            spell_no("no 429, No 5 and NO  3"),
+            "know 429, Know 5 and KNOW  3"
+        );
+    }
+
+    #[test]
+    fn leaves_other_nos_alone() {
+        let text = "no. 5, No.5, no way, piano 3, nos 4, no5, no -1, no ";
+        assert_eq!(spell_no(text), text);
     }
 
     #[test]

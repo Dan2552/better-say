@@ -87,12 +87,13 @@ nginx = "engine x"
 ```
 
 - Matching is whole-word and case-insensitive: `id` matches `ID` and `user-id`,
-  but not `idle` or `user_id`.
+  but not `idle`. Underscores are read as spaces first, so `my_token_id`
+  becomes "my token I D".
 - Keys can contain spaces and punctuation (`"e.g."`, `"vs code"`).
 - Longer keys win, so `ids` is used before `id`.
-- The built-in `api` also matches inside a word when it's in capitals and the
-  word isn't: `OpenAPI` becomes "Open A P I" and `APIKey` "A P I Key", but
-  `rapid` is left alone.
+- The built-in `api` and `uri` also match inside a word when they're in
+  capitals and the word isn't: `OpenAPI` becomes "Open A P I", `APIKey` "A P I
+  Key" and `redirectURI` "redirect U R I", but `rapid` is left alone.
 - A typographic apostrophe (`’`) matches a plain one (`'`).
 - `say` embedded commands such as `[[slnc 200]]` are left untouched.
 - Links are replaced first with a short description instead of being read out:
@@ -112,6 +113,8 @@ nginx = "engine x"
   apostrophe: `403s` and `the 90s` become "403's" and "the 90's", which the
   Siri voice reads as "four hundred and threes" instead of "four hundred and
   three S". Only a whole word of digits and a lowercase `s` counts.
+- "No" before a number is spelled "know", since voices read `no 429` as
+  "number 429". `No. 5` is left alone.
 - Commit hashes are read by their first three characters: "fixed in a21b3c4"
   becomes "fixed in commit starting with A 2 1". A hash is a lowercase hex
   word of 7–40 characters with at least one digit and one letter. A full

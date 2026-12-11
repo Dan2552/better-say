@@ -377,6 +377,16 @@ fn numbers_ending_in_s_are_seconds_or_plurals() {
 }
 
 #[test]
+fn underscores_split_words_before_substitutions() {
+    let h = Harness::new(None);
+    let out = h.run(&["--dry-run", "my_token_id, then no 429"], "");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "my token I D, then know 429\n"
+    );
+}
+
+#[test]
 fn list_items_get_a_pause() {
     let h = Harness::new(None);
     h.run(&[], "Merged:\n- one\n- two\n");
