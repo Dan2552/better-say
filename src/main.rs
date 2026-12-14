@@ -4,6 +4,7 @@ mod caf;
 mod config;
 mod git;
 mod hashes;
+mod heteronyms;
 mod links;
 mod numbers;
 mod pauses;
@@ -30,7 +31,8 @@ Usage: better-say [say options] [-f file | string ...]
 Links are read as a short description, e.g. \"here's a link to P R 988\" for
 a GitHub pull request; ranges like 1..10 as \"1 to 10\"; numbers like 5s as
 seconds and 403s as a plural; \"no 429\" as the word no rather than
-\"number\"; underscores as spaces; and commit hashes and UUIDs by their start, e.g.
+\"number\"; \"live\" as in \"we're live\" unless it's the verb, as in \"we live\" or
+\"where does it live?\"; underscores as spaces; and commit hashes and UUIDs by their start, e.g.
 \"commit starting with A 2 1\". In a git repository, commit authors' handles
 (e.g. Dan2552) are read as their first names. Then words are replaced (whole word,
 case-insensitive) using the built-in defaults plus your own entries in
@@ -130,6 +132,9 @@ fn run() -> Result<ExitCode, String> {
                 let mut text = describe_commits(&text, repo.as_ref());
                 if let Some(authors) = &authors {
                     text = authors.apply(&text);
+                }
+                if config.heteronyms {
+                    text = heteronyms::spell(&text);
                 }
                 let text = config.substitutions.apply(&pauses::add(&text));
                 if dry_run {
