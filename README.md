@@ -115,6 +115,14 @@ nginx = "engine x"
   three S". Only a whole word of digits and a lowercase `s` counts.
 - "No" before a number is spelled "know", since voices read `no 429` as
   "number 429". `No. 5` is left alone.
+- "live" is spelled "lyve", so it's read as in "we're live on TV" rather
+  than "we live on Earth", unless the words around it make it the verb: a
+  pronoun (`we live`), `to`, `who`, or a word like `can`, `should` or
+  `don't` just before it, or a question about where something lives
+  ("where does the config live?", "should this helper live in utils?"). It
+  stays "lyve" after words like `be`, `go`, `push` or `watch` ("when will it
+  be live?", "should we push it live?"). A `live` substitution of your own,
+  or `defaults = false`, turns this off.
 - Commit hashes are read by their first three characters: "fixed in a21b3c4"
   becomes "fixed in commit starting with A 2 1". A hash is a lowercase hex
   word of 7–40 characters with at least one digit and one letter. A full

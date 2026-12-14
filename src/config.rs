@@ -72,6 +72,9 @@ rate = 210
 
 pub struct Config {
     pub substitutions: Substitutions,
+    /// Whether to spell "live" by how it's used (see `heteronyms::spell`): on
+    /// with the defaults, unless there's a substitution for it.
+    pub heteronyms: bool,
     /// The voice to use when none is given with `-v`; `None` means say's
     /// default voice.
     pub voice: Option<String>,
@@ -135,6 +138,12 @@ fn parse(s: &str) -> Result<Config, String> {
         return Err(format!("rate must be more than 0, not {}", file.rate));
     }
 
+    let heteronyms = file.defaults
+        && !file
+            .substitutions
+            .keys()
+            .any(|k| k.eq_ignore_ascii_case("live"));
+
     let mut merged: BTreeMap<String, String> = BTreeMap::new();
     if file.defaults {
         for (k, v) in DEFAULTS {
@@ -148,6 +157,7 @@ fn parse(s: &str) -> Result<Config, String> {
     Ok(Config {
         substitutions: Substitutions::new(merged)
             .within_words(WITHIN_WORDS.iter().filter(|_| file.defaults)),
+        heteronyms,
         voice: match file.voice.as_str() {
             "system" => None,
             _ => Some(file.voice),
@@ -215,6 +225,17 @@ mod tests {
             .unwrap()
             .substitutions;
         assert_eq!(s.apply("nginx id OpenAPI"), "engine x id OpenAPI");
+    }
+
+    #[test]
+    fn heteronyms_are_a_default_a_substitution_overrides() {
+        assert!(parse("").unwrap().heteronyms);
+        assert!(!parse("defaults = false").unwrap().heteronyms);
+        assert!(
+            !parse("[substitutions]\nLive = \"liv\"\n")
+                .unwrap()
+                .heteronyms
+        );
     }
 
     #[test]

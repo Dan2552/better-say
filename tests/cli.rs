@@ -493,3 +493,19 @@ fn reads_uuids_by_their_start() {
         "U U I D starting with 5 5 0, or U U I D starting with 6 5 0\n"
     );
 }
+
+#[test]
+fn live_is_read_as_the_adjective_unless_its_the_verb() {
+    let h = Harness::new(None);
+    let out = h.run(
+        &[
+            "--dry-run",
+            "we're live on TV, we live on Earth. Where does it live?",
+        ],
+        "",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "we're lyve on TV, we live on Earth. Where does it live?\n"
+    );
+}
